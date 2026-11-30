@@ -1,8 +1,4 @@
 """Train the final model on all labelled data and write both prediction files.
-
-Run:  python train_predict.py
-Then: python score.py --predictions validation_predictions.csv \
-          --december-predictions data/december_chart_inputs.csv
 """
 from __future__ import annotations
 
@@ -29,9 +25,6 @@ def city_coordinates(frames: list[pd.DataFrame]) -> pd.DataFrame:
 def december_features(chart: pd.DataFrame, validation: pd.DataFrame,
                       coords: pd.DataFrame) -> pd.DataFrame:
     """Add the columns the model needs to the 31 fixed December chart rows.
-
-    The chart file has no market_index, so we use the average market_index of
-    all validation loads picked up on the same day (validation covers December).
     """
     rows = chart.copy()
     rows["date"] = pd.to_datetime(rows["date"])

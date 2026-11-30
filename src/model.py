@@ -1,13 +1,4 @@
 """Two-stage freight rate model.
-
-log(rate / distance) = linear(trend, market, distance, equipment, geography, ...)
-                     + gradient_boosting(residual structure)
-
-Why two stages: tree models predict a constant outside the range they were
-trained on, so they cannot carry the upward price trend into Nov-Dec or price a
-city further south than any training city. A linear model can. The trees then
-only learn what is left (non-linear effects and interactions), which does not
-depend on the date.
 """
 from __future__ import annotations
 
@@ -20,7 +11,7 @@ from src.features import LINEAR_FEATURES, TREE_FEATURES, build_features, target
 
 
 DEFAULT_TREE_PARAMS = {
-    "loss": "absolute_error",     # robust to any remaining bad labels
+    "loss": "absolute_error",    
     "learning_rate": 0.05,
     "max_iter": 400,
     "min_samples_leaf": 40,
@@ -31,13 +22,6 @@ class TwoStageRateModel:
     def __init__(self, use_trees: bool = True, use_trend: bool = True,
                  trend_damping: float = 1.0, random_state: int = 0,
                  tree_params: dict | None = None):
-        """
-        use_trees:     add the gradient-boosting stage (False = linear model only).
-        use_trend:     include the linear time trend (False = ablation).
-        trend_damping: share of the trend applied beyond the last training date
-                       (1.0 = full trend, 0.0 = freeze the price level at the end).
-        tree_params:   overrides for the gradient-boosting settings (tuning check).
-        """
         self.use_trees = use_trees
         self.use_trend = use_trend
         self.trend_damping = trend_damping

@@ -1,12 +1,4 @@
 """Time-based validation of the rate models.
-
-Every test trains on the past and predicts a later period, which mimics the
-real task (train Jan-Oct, predict Nov-Dec). Random splits are never used:
-they leak the date-level price and the quote_signal pattern into training.
-
-Run:  python -m src.validate            (backtests, unseen cities, baselines)
-      python -m src.validate --tuning   (optional: hyperparameter / ensemble check)
-      python -m src.validate --random-split   (optional: why a random split misleads)
 """
 from __future__ import annotations
 
@@ -160,12 +152,6 @@ TUNING_VARIANTS = {
 
 
 def run_tuning_check(data: pd.DataFrame) -> pd.DataFrame:
-    """Does tuning or ensembling the tree stage improve the backtests?
-
-    Besides the normal median error, we report the "per-load" error: the error
-    left after removing each test day's average error. That part is what better
-    trees could improve; the day-level part comes from the price level/trend.
-    """
     rows = []
     for cut, end in BACKTESTS[1:]:   # the Jul 1 cut-off is not identifiable (see report)
         train = data[(data["date"] < cut) & ~data["is_corrupted"]]
@@ -181,12 +167,6 @@ def run_tuning_check(data: pd.DataFrame) -> pd.DataFrame:
 
 
 def run_random_split_check(data: pd.DataFrame) -> pd.DataFrame:
-    """Why not a random split? Compare it with the honest time split.
-
-    A shuffled 80/20 split puts loads from the same days in train and test, so
-    the model already knows each test day's price level, and quote_signal acts
-    like the label on both sides. It makes the leakage model look best.
-    """
     clean = data[~data["is_corrupted"]]
     in_train = np.random.default_rng(0).random(len(clean)) < 0.8
     splits = {

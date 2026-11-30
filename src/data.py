@@ -22,11 +22,6 @@ def load(name: str) -> pd.DataFrame:
 
 def clean(df: pd.DataFrame) -> pd.DataFrame:
     """Fix data-quality issues that exist in both train and validation.
-
-    - Negative weights have normal magnitudes: sign errors, fixed with abs().
-    - Missing weights: filled with the median weight of the same equipment type.
-    - Missing market_index: filled with that day's average market_index.
-    - mi_day: the daily average market_index, used as the market-level feature.
     """
     df = df.copy()
     df["weight"] = df["weight"].abs()
@@ -39,11 +34,6 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
 
 def flag_corrupted_labels(df: pd.DataFrame) -> pd.Series:
     """Return True for rows whose posted_rate is implausible.
-
-    We fit a robust (Huber) regression of log(rate per mile) on equipment,
-    distance, market level and month, and flag rows that sit far away from it.
-    A flat $/mile cutoff would miss these: short hauls are legitimately expensive
-    per mile, and some corrupted prices still look normal per mile.
     """
     X = pd.get_dummies(df["equipment"]).astype(float)
     X["log_distance"] = np.log(df["distance"])
