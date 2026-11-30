@@ -1,0 +1,19 @@
+# Data stays local (provided by Spotter, not ours to publish)
+data/
+*.csv
+!validation_predictions.csv
+
+# Assessment brief
+*.pdf
+
+# Environment and caches
+.venv/
+__pycache__/
+*.pyc
+
+# Generated outputs
+scorer_results/
+outputs/
+
+# Local working notes
+CLAUDE.md
