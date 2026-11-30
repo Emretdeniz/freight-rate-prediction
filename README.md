@@ -27,6 +27,7 @@ python -m pip install -r requirements.txt
 
 python -m src.validate        # backtests and baselines -> outputs/validation_results.csv (~5 min)
 python -m src.validate --tuning   # optional: tuning/ensemble check -> outputs/tuning_check.csv
+python -m src.validate --random-split   # optional: random vs time split -> outputs/random_split_check.csv
 python train_predict.py       # final model -> validation_predictions.csv + fills data/december_chart_inputs.csv
 python score.py --predictions validation_predictions.csv --december-predictions data/december_chart_inputs.csv
 ```

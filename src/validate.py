@@ -6,6 +6,7 @@ they leak the date-level price and the quote_signal pattern into training.
 
 Run:  python -m src.validate            (backtests, unseen cities, baselines)
       python -m src.validate --tuning   (optional: hyperparameter / ensemble check)
+      python -m src.validate --random-split   (optional: why a random split misleads)
 """
 from __future__ import annotations
 
@@ -179,9 +180,40 @@ def run_tuning_check(data: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def run_random_split_check(data: pd.DataFrame) -> pd.DataFrame:
+    """Why not a random split? Compare it with the honest time split.
+
+    A shuffled 80/20 split puts loads from the same days in train and test, so
+    the model already knows each test day's price level, and quote_signal acts
+    like the label on both sides. It makes the leakage model look best.
+    """
+    clean = data[~data["is_corrupted"]]
+    in_train = np.random.default_rng(0).random(len(clean)) < 0.8
+    splits = {
+        "random 80/20": (clean[in_train], clean[~in_train]),
+        "time, cut Sep 1": (clean[clean["date"] < "2025-09-01"], clean[clean["date"] >= "2025-09-01"]),
+    }
+    rows = []
+    for split, (train, test) in splits.items():
+        for name in ["plain_gbm_with_quote_signal", "plain_gbm", "two_stage"]:
+            predicted = MODELS[name]().fit(train).predict(test)
+            rows.append({"split": split, "model": name,
+                         **metrics(test["posted_rate"], predicted)})
+            print(f"  {split:16s} {name:30s} MdAPE {rows[-1]['MdAPE']:.4f}")
+    return pd.DataFrame(rows)
+
+
 def main() -> None:
     data = load_train()
     OUTPUT_DIR.mkdir(exist_ok=True)
+
+    if "--random-split" in sys.argv:
+        print("Random vs time split:")
+        comparison = run_random_split_check(data)
+        comparison.to_csv(OUTPUT_DIR / "random_split_check.csv", index=False)
+        table = comparison.pivot(index="model", columns="split", values="MdAPE")
+        print((table * 100).round(2).rename(columns=lambda c: c + " (MdAPE %)"))
+        return
 
     if "--tuning" in sys.argv:
         print("Tuning check:")
