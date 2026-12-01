@@ -14,6 +14,7 @@ LINEAR_FEATURES = [
     "weight_10k",
     "log_market_index", "log_mi_day",
     "months",
+    "quarter_end_ramp",
     "mean_lat", "mean_lon",
     "dow_1", "dow_2", "dow_3", "dow_4", "dow_5", "dow_6",
 ]
@@ -38,6 +39,9 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
     out["log_mi_day"] = np.log(out["mi_day"])
 
     out["months"] = (out["date"] - TIME_ORIGIN).dt.days / DAYS_PER_MONTH
+    is_quarter_end = out["date"].dt.month.isin([3, 6, 9, 12])
+    progress = (out["date"].dt.day - 1) / (out["date"].dt.days_in_month - 1)
+    out["quarter_end_ramp"] = np.where(is_quarter_end, progress, 0.0)
     out["day_of_week"] = out["date"].dt.day_of_week
     for day in range(1, 7):
         out[f"dow_{day}"] = (out["day_of_week"] == day).astype(float)

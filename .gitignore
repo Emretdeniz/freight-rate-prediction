@@ -17,3 +17,6 @@ outputs/
 
 # Local working notes
 CLAUDE.md
+
+# Report build (LaTeX project, figures, Overleaf zip)
+report/

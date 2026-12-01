@@ -3,8 +3,8 @@
 Predicts `posted_rate` for 12,000 freight loads (Nov-Dec 2025) and a fixed December lane,
 trained on 48,000 labelled loads from Jan-Oct 2025.
 
-**Result:** 1.2-1.9% median absolute percentage error in time-based backtests,
-vs 3.2-4.8% for a plain gradient-boosting model and ~8% for a distance-only baseline.
+**Result:** 1.4% median absolute percentage error in time-based backtests (1.2-1.7% per cut-off),
+vs 3.6% for a plain gradient-boosting model and 7.8% for a distance-only baseline.
 
 ## Quick start
 
@@ -40,7 +40,8 @@ python score.py --predictions validation_predictions.csv --december-predictions 
 
 - `quote_signal` is a leakage trap: it tracks the label (or its mirror, `4.15 - rate/mile`) in
   9 of 10 training months, but is pure noise on every validation day. It is excluded.
-- Prices drift up ~0.65%/month on top of `market_index`. Tree models cannot extrapolate this.
+- Prices drift up ~0.61%/month on top of `market_index`, and ramp up ~4% through the last month
+  of every quarter (Mar, Jun, Sep; December too). Tree models cannot extrapolate either effect.
 - 8 validation cities never appear in training. City price effects follow latitude, so
   coordinates are used to price them.
 
@@ -54,7 +55,7 @@ python score.py --predictions validation_predictions.csv --december-predictions 
 
 **Model** (`src/model.py`): target `log(rate / distance)`.
 
-1. Linear regression for effects that must extrapolate: time trend, market index,
+1. Linear regression for effects that must extrapolate: time trend, quarter-end ramp, market index,
    distance, equipment, weight, latitude/longitude, weekday.
 2. `HistGradientBoostingRegressor` (absolute-error loss) on the residuals, with no time feature.
 
