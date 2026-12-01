@@ -9,9 +9,6 @@ from sklearn.linear_model import HuberRegressor
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
-# A label is treated as corrupted when it is more than ~35% away (in log space)
-# from a simple robust baseline. In this data there are no rows between 20% and
-# 50% away, so the exact cutoff does not matter.
 CORRUPT_LOG_THRESHOLD = 0.3
 
 

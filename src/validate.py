@@ -15,7 +15,6 @@ from src.model import TwoStageRateModel
 
 OUTPUT_DIR = Path(__file__).resolve().parent.parent / "outputs"
 
-# (training cut-off, end of test window). Test window = the 1-2 months after the cut.
 BACKTESTS = [
     ("2025-07-01", "2025-09-01"),
     ("2025-08-01", "2025-10-01"),
@@ -23,8 +22,6 @@ BACKTESTS = [
     ("2025-10-01", "2025-11-01"),
 ]
 
-
-# ---------- baselines ----------------------------------------------------------
 
 class DistanceOnly:
     """Median rate per mile x distance."""
@@ -65,8 +62,6 @@ MODELS = {
 }
 
 
-# ---------- metrics ----------------------------------------------------------
-
 def metrics(actual: pd.Series, predicted: np.ndarray) -> dict:
     error = predicted - actual.to_numpy()
     pct = np.abs(error) / actual.to_numpy()
@@ -87,8 +82,6 @@ def evaluate(model, train: pd.DataFrame, test: pd.DataFrame) -> dict:
     result.update({f"{k}_all": v for k, v in metrics(test["posted_rate"], pred).items()})
     return result
 
-
-# ---------- tests ------------------------------------------------------------
 
 def run_backtests(data: pd.DataFrame) -> pd.DataFrame:
     rows = []
@@ -153,7 +146,7 @@ TUNING_VARIANTS = {
 
 def run_tuning_check(data: pd.DataFrame) -> pd.DataFrame:
     rows = []
-    for cut, end in BACKTESTS[1:]:   # the Jul 1 cut-off is not identifiable (see report)
+    for cut, end in BACKTESTS[1:]:
         train = data[(data["date"] < cut) & ~data["is_corrupted"]]
         test = data[(data["date"] >= cut) & (data["date"] < end) & ~data["is_corrupted"]]
         for name, make in TUNING_VARIANTS.items():

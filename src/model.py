@@ -11,7 +11,7 @@ from src.features import LINEAR_FEATURES, TREE_FEATURES, build_features, target
 
 
 DEFAULT_TREE_PARAMS = {
-    "loss": "absolute_error",    
+    "loss": "absolute_error",
     "learning_rate": 0.05,
     "max_iter": 400,
     "min_samples_leaf": 40,
@@ -34,7 +34,6 @@ class TwoStageRateModel:
     def _linear_inputs(self, X: pd.DataFrame) -> pd.DataFrame:
         X = X[self._linear_columns()].copy()
         if self.use_trend:
-            # Beyond the training window, only apply part of the trend if asked.
             extra = (X["months"] - self.last_month_).clip(lower=0)
             X["months"] = X["months"] - (1 - self.trend_damping) * extra
         return X

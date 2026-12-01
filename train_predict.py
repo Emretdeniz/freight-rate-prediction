@@ -45,7 +45,6 @@ def main() -> None:
     model = TwoStageRateModel().fit(train[~train["is_corrupted"]])
     print("Linear-stage effects:\n", model.linear_effects().round(4))
 
-    # 1) Validation predictions, in the template's order.
     template = pd.read_csv(DATA_DIR / "validation_predictions_template.csv")
     predicted = pd.Series(model.predict(validation), index=validation["load_id"])
     template["predicted_rate"] = template["load_id"].map(predicted).round(2)
@@ -53,7 +52,6 @@ def main() -> None:
     template.to_csv(ROOT / "validation_predictions.csv", index=False)
     print(f"Wrote validation_predictions.csv ({len(template):,} rows)")
 
-    # 2) December chart: fill predicted_rate, keep the original 7 columns and order.
     chart_path = DATA_DIR / "december_chart_inputs.csv"
     chart = pd.read_csv(chart_path)
     coords = city_coordinates([load("train_test.csv"), load("validation.csv")])
