@@ -1,5 +1,3 @@
-"""Time-based validation of the rate models.
-"""
 from __future__ import annotations
 
 import sys
@@ -24,7 +22,6 @@ BACKTESTS = [
 
 
 class DistanceOnly:
-    """Median rate per mile x distance."""
     def fit(self, df):
         self.rpm_ = (df["posted_rate"] / df["distance"]).median()
         return self
@@ -34,7 +31,6 @@ class DistanceOnly:
 
 
 class PlainGBM:
-    """Single gradient-boosting model on log(rate per mile), no trend handling."""
     def __init__(self, extra_features=()):
         self.features = TREE_FEATURES + ["mi_day", *extra_features]
 
@@ -74,7 +70,6 @@ def metrics(actual: pd.Series, predicted: np.ndarray) -> dict:
 
 
 def evaluate(model, train: pd.DataFrame, test: pd.DataFrame) -> dict:
-    """Fit on clean training rows; score on clean test rows and on all test rows."""
     model.fit(train[~train["is_corrupted"]])
     pred = pd.Series(model.predict(test), index=test.index)
     clean = ~test["is_corrupted"]
@@ -96,10 +91,6 @@ def run_backtests(data: pd.DataFrame) -> pd.DataFrame:
 
 
 def run_unseen_city_test(data: pd.DataFrame, n_cities: int = 8, repeats: int = 3) -> pd.DataFrame:
-    """Hide some cities from training entirely, then score loads that touch them.
-
-    Mimics the 8 validation cities that never appear in train_test.csv.
-    """
     cities = np.array(sorted(set(data["pickup"]) | set(data["delivery"])))
     rows = []
     for seed in range(repeats):
@@ -115,7 +106,6 @@ def run_unseen_city_test(data: pd.DataFrame, n_cities: int = 8, repeats: int = 3
 
 
 class SeedEnsemble:
-    """Average of several two-stage models that differ only in random seed."""
     def __init__(self, n_seeds: int = 5):
         self.models = [TwoStageRateModel(random_state=seed) for seed in range(n_seeds)]
 

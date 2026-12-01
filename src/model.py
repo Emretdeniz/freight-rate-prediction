@@ -1,5 +1,3 @@
-"""Two-stage freight rate model.
-"""
 from __future__ import annotations
 
 import numpy as np
@@ -39,7 +37,6 @@ class TwoStageRateModel:
         return X
 
     def fit(self, df: pd.DataFrame) -> "TwoStageRateModel":
-        """Fit on cleaned, non-corrupted training rows."""
         X = build_features(df)
         y = target(df)
         self.last_month_ = X["months"].max()
@@ -56,7 +53,6 @@ class TwoStageRateModel:
         return self
 
     def predict(self, df: pd.DataFrame) -> np.ndarray:
-        """Predicted posted_rate in dollars."""
         X = build_features(df)
         log_rpm = self.linear_.predict(self._linear_inputs(X))
         if self.use_trees:
@@ -64,5 +60,4 @@ class TwoStageRateModel:
         return np.exp(log_rpm) * df["distance"].to_numpy()
 
     def linear_effects(self) -> pd.Series:
-        """Coefficients of the linear stage, for reporting."""
         return pd.Series(self.linear_.coef_, index=self._linear_columns())

@@ -1,5 +1,3 @@
-"""Train the final model on all labelled data and write both prediction files.
-"""
 from __future__ import annotations
 
 from pathlib import Path
@@ -13,7 +11,6 @@ ROOT = Path(__file__).resolve().parent
 
 
 def city_coordinates(frames: list[pd.DataFrame]) -> pd.DataFrame:
-    """Each city has one fixed (lat, lon) pair in the data; collect them."""
     parts = []
     for df in frames:
         for end in ("pickup", "delivery"):
@@ -24,8 +21,6 @@ def city_coordinates(frames: list[pd.DataFrame]) -> pd.DataFrame:
 
 def december_features(chart: pd.DataFrame, validation: pd.DataFrame,
                       coords: pd.DataFrame) -> pd.DataFrame:
-    """Add the columns the model needs to the 31 fixed December chart rows.
-    """
     rows = chart.copy()
     rows["date"] = pd.to_datetime(rows["date"])
     daily_market = validation.groupby("date")["market_index"].mean()

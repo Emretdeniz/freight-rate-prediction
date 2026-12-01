@@ -1,4 +1,3 @@
-"""Feature engineering shared by training and prediction."""
 from __future__ import annotations
 
 import numpy as np
@@ -26,7 +25,6 @@ TREE_FEATURES = [
 
 
 def build_features(df: pd.DataFrame) -> pd.DataFrame:
-    """Add model features to a cleaned frame (see data.clean)."""
     out = df.copy()
     out["equipment_code"] = out["equipment"].map(EQUIPMENT_CODES)
     out["is_flatbed"] = (out["equipment"] == "Flatbed").astype(float)
@@ -50,5 +48,4 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def target(df: pd.DataFrame) -> pd.Series:
-    """Model target: log of rate per mile."""
     return np.log(df["posted_rate"] / df["distance"])

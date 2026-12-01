@@ -1,4 +1,3 @@
-"""Loading and cleaning of the freight load data."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -13,13 +12,10 @@ CORRUPT_LOG_THRESHOLD = 0.3
 
 
 def load(name: str) -> pd.DataFrame:
-    """Read a CSV from data/ and parse the date column."""
     return pd.read_csv(DATA_DIR / name, parse_dates=["date"])
 
 
 def clean(df: pd.DataFrame) -> pd.DataFrame:
-    """Fix data-quality issues that exist in both train and validation.
-    """
     df = df.copy()
     df["weight"] = df["weight"].abs()
     df["weight"] = df["weight"].fillna(df.groupby("equipment")["weight"].transform("median"))
@@ -30,8 +26,6 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def flag_corrupted_labels(df: pd.DataFrame) -> pd.Series:
-    """Return True for rows whose posted_rate is implausible.
-    """
     X = pd.get_dummies(df["equipment"]).astype(float)
     X["log_distance"] = np.log(df["distance"])
     X["inv_distance"] = 1 / df["distance"]
@@ -45,7 +39,6 @@ def flag_corrupted_labels(df: pd.DataFrame) -> pd.Series:
 
 
 def load_train() -> pd.DataFrame:
-    """Cleaned labelled data with an is_corrupted column (rows are kept, not dropped)."""
     df = clean(load("train_test.csv"))
     df["is_corrupted"] = flag_corrupted_labels(df)
     return df
